@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Best Life Ever</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#14532d;color:#fff;overflow:hidden}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 14px;background:#1f2937;color:#fff}
+button:disabled{opacity:.4;cursor:default}
+.go{background:linear-gradient(#fde047,#f59e0b);color:#3b2600;font-weight:800;font-size:18px;box-shadow:0 4px 0 #b45309}
+.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #b45309}
+#join{height:100%;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(#2f9e4f,#14532d)}
+.box{background:#0f172aee;border-radius:18px;padding:20px;width:min(360px,100%);box-shadow:0 10px 40px #0008}
+.box h1{margin:0 0 4px;font-size:24px}.box p{margin:0 0 14px;color:#cbd5e1;font-size:14px}
+input{width:100%;font:inherit;padding:11px;border-radius:10px;border:2px solid #334155;background:#fff;color:#111;margin-bottom:10px}
+.seg{display:flex;gap:8px;margin-bottom:10px}.seg button{flex:1;background:#334155}.seg button.on{background:#2563eb}
+#err{color:#fca5a5;min-height:20px;font-size:14px;margin-top:8px}
+#game{display:flex;flex-direction:column;height:100vh;height:100dvh}
+body.land #game{flex-direction:row}
+#bwrap{flex:1;min-width:0;min-height:0;overflow:auto;display:flex;background:#2f8f46}
+#svg{margin:auto;flex:none;display:block;touch-action:pan-x pan-y}
+#side{flex:none;max-height:42dvh;overflow:auto;background:#0f172a;padding:10px;display:flex;flex-direction:column;gap:8px}
+body.land #side{width:250px;max-height:none;height:100%}
+#top{display:flex;align-items:center;gap:6px}#top b{flex:1;font-size:15px}
+#top button{padding:6px 9px;font-size:14px}
+#status{font-size:15px;font-weight:700;color:#fde68a;min-height:20px}
+#note{font-size:12px;color:#94a3b8;min-height:14px}
+.row{display:flex;align-items:center;gap:8px;background:#1e293b;border-radius:12px;padding:7px 8px;border:2px solid transparent}
+.row.cur{border-color:#fde047}
+.dot{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;border:2px solid #fff}
+.mid{flex:1;min-width:0}.nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jb{font-size:11px;color:#cbd5e1}.bar{height:4px;background:#334155;border-radius:2px;margin-top:3px}
+.bar i{display:block;height:100%;border-radius:2px;background:#22c55e}
+.joy{font-weight:800;font-size:17px;color:#fde047;white-space:nowrap}
+#card{position:fixed;z-index:20;width:min(340px,90vw);background:#fffdf5;color:#1f2937;border-radius:20px;padding:16px 16px 14px;text-align:center;box-shadow:0 14px 50px #000a;border:5px solid #f59e0b;animation:pop .45s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pop{from{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px))) scale(.08);opacity:.3}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#cicon{font-size:54px;line-height:1.1}#ctitle{font-size:20px;font-weight:800;margin-top:2px}
+#cwho{font-size:13px;color:#6b7280;margin-bottom:6px}#ctext{font-size:15px;line-height:1.35}
+#cgain{margin-top:8px;font-weight:800;font-size:18px}.up{color:#15803d}.down{color:#b91c1c}
+#copts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+#copts button{background:#2563eb;font-weight:700}
+#sheet{position:fixed;inset:0;z-index:30;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#sheet .box{max-height:90dvh;overflow:auto}
+#sheet .row{margin-bottom:6px}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.btns button{flex:1}
+.code{font-size:28px;letter-spacing:6px;font-weight:800;color:#fde047}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#111827;padding:9px 14px;border-radius:12px;z-index:40;font-size:14px;max-width:90vw;text-align:center}
+.tok{transition:transform .22s ease-out}
+.tok.cur circle{stroke:#fde047;stroke-width:4}
+.cf{position:fixed;top:-30px;z-index:50;font-size:22px;pointer-events:none;animation:fall 2.6s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div id="join">
+  <div class="box">
+    <h1>The Best Life Ever</h1>
+    <p>A family board game. Most Joy 💛 wins.</p>
+    <input id="name" maxlength="12" placeholder="Your name" autocomplete="off">
+    <div class="seg"><button id="bro" class="on">Brother</button><button id="sisb">Sister</button></div>
+    <input id="code" maxlength="4" placeholder="Table code (leave blank to start a new table)" autocomplete="off">
+    <button class="go" id="joinb" style="width:100%">Play</button>
+    <div id="err"></div>
+  </div>
+</div>
+
+<div id="game" hidden>
+  <div id="bwrap"><svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <div id="side">
+    <div id="top"><b>The Best Life Ever</b><button id="mute">🔊</button><button id="inv">Invite</button></div>
+    <div id="status"></div>
+    <button class="go" id="spin" disabled>Spin</button>
+    <div id="note"></div>
+    <div id="scores"></div>
+  </div>
+</div>
+
+<div id="card" hidden>
+  <div id="cicon"></div><div id="ctitle"></div><div id="cwho"></div>
+  <div id="ctext"></div><div id="cgain"></div><div id="copts"></div>
+</div>
+<div id="sheet" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const qs = new URLSearchParams(location.search);
+const SUF = qs.get("p") || "";
+const COLORS = ["#e11d48", "#2563eb", "#f59e0b", "#7c3aed", "#0d9488", "#ec4899"];
+const NS = "http://www.w3.org/2000/svg";
+
+let pid = localStorage.getItem("bl_pid" + SUF);
+if (!pid) { pid = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem("bl_pid" + SUF, pid); }
+let code = (qs.get("t") || "").toUpperCase();
+let sis = localStorage.getItem("bl_sis" + SUF) === "1";
+let S = null, BOARD = null, es = null, lastSeq = null, queue = [], busy = false;
+let pos = {}, tok = {}, choiceOpen = false, wasMyTurn = false, overShown = false;
+
+/* ---------------- sound ---------------- */
+let AC = null, muted = false;
+function unlock() {
+  if (!AC) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = new A(); }
+  if (AC.state === "suspended") AC.resume();
+}
+["pointerdown", "touchend", "click", "keydown"].forEach(e => document.addEventListener(e, unlock, true));
+function tone(f, d, type, v, when) {
+  if (!AC || muted) return;
+  const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (when || 0);
+  o.type = type || "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(v || .14, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+  o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + .03);
+}
+const SND = {
+  tick: () => tone(1500, .03, "square", .04),
+  hop:  () => tone(540, .09, "triangle", .15),
+  land: () => tone(660, .15, "triangle", .14),
+  good: () => [523, 659, 784].forEach((f, i) => tone(f, .2, "triangle", .14, i * .09)),
+  big:  () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .28, "triangle", .15, i * .1)),
+  bad:  () => [330, 262].forEach((f, i) => tone(f, .25, "sine", .14, i * .16)),
+  turn: () => [784, 988].forEach((f, i) => tone(f, .14, "sine", .12, i * .1)),
+  win:  () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .3, "triangle", .16, i * .13))
+};
+const snd = n => { try { SND[n](); } catch (e) {} };
+$("mute").onclick = () => { muted = !muted; $("mute").textContent = muted ? "🔇" : "🔊"; if (!muted) snd("land"); };
+
+/* ---------------- board geometry ---------------- */
+const VW = 1000, VH = 700, TW = 46;
+const WP = [[70,650],[66,560],[78,470],[64,380],[76,290],[64,200],[72,120],
+  [110,66],[200,52],[290,64],[380,50],[470,62],[560,50],[625,66],
+  [654,125],[644,200],[656,275],[648,335],
+  [600,392],[510,400],[420,388],[330,400],[250,392],
+  [185,420],[168,462],[190,505],
+  [260,524],[350,514],[440,528],[530,516],[620,528],[705,518],
+  [762,470],[772,390],[760,310],[772,230],[762,150],
+  [790,85],[850,56],[910,80],
+  [936,150],[926,240],[938,330],[926,420],[938,510],[930,585],
+  [888,634],[800,642],[710,630],[620,642],[530,630],[440,642],[350,632],[290,638]];
+let LAND = true, built = false, SC = 1, PTS = [], LEN = [], TOT = 0, C = [], wheelA = 0;
+const M = (x, y) => LAND ? [x, y] : [VH - y, x];
+const cr = (a, b, c, d, t) => .5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (-a + 3 * b - 3 * c + d) * t * t * t);
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function at(s) {
+  s = Math.max(0, Math.min(TOT, s));
+  let lo = 0, hi = LEN.length - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (LEN[m] <= s) lo = m; else hi = m; }
+  const a = PTS[lo], b = PTS[hi], d = (LEN[hi] - LEN[lo]) || 1, u = (s - LEN[lo]) / d;
+  return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, tx: (b[0] - a[0]) / d, ty: (b[1] - a[1]) / d };
+}
+function tileFill(sp, i) {
+  if (sp.t === "start") return "#8b5cf6";
+  if (sp.t === "end") return "#facc15";
+  if (sp.stop) return "#e0392b";
+  if (sp.t === "year") return "#2fa84f";
+  if (sp.t === "conv" || sp.t === "ske") return "#2f7fd8";
+  return i % 2 ? "#f9b24a" : "#f39a2b";
+}
+function ell(x, y, rx, ry, attrs) {
+  const [cx, cy] = M(x, y), a = LAND ? rx : ry, b = LAND ? ry : rx;
+  return `<ellipse cx="${cx}" cy="${cy}" rx="${a}" ry="${b}" ${attrs}/>`;
+}
+function hill(x, y, rx, ry) {
+  const [cx, cy] = M(x, y), a = LAND ? rx : ry, b = LAND ? ry : rx;
+  return `<ellipse cx="${cx + 3}" cy="${cy + 5}" rx="${a}" ry="${b}" fill="rgba(0,0,0,.25)"/>` +
+    `<ellipse cx="${cx}" cy="${cy}" rx="${a}" ry="${b}" fill="#1d6a3a"/>` +
+    `<ellipse cx="${cx - a * .1}" cy="${cy - b * .12}" rx="${a * .64}" ry="${b * .6}" fill="#2c8b4c"/>` +
+    `<ellipse cx="${cx - a * .16}" cy="${cy - b * .2}" rx="${a * .3}" ry="${b * .27}" fill="#4daf66"/>`;
+}
+function pond(x, y, rx, ry) {
+  return ell(x, y, rx, ry, 'fill="#3aa0e0" stroke="#cfeeff" stroke-width="3"') +
+         ell(x - rx * .2, y - ry * .25, rx * .35, ry * .25, 'fill="#7cc8f5" opacity=".7"');
+}
+function bld(x, y, w, hh, label) {
+  const [cx, cy] = M(x, y), l = cx - w / 2, t = cy - hh / 2;
+  let s = `<rect x="${l + 3}" y="${t + 4}" width="${w}" height="${hh}" rx="3" fill="rgba(0,0,0,.28)"/>` +
+    `<rect x="${l}" y="${t}" width="${w}" height="${hh}" rx="3" fill="#fff" stroke="#cbd5e1"/>` +
+    `<polygon points="${l - 4},${t} ${cx},${t - 14} ${l + w + 4},${t}" fill="#eef2f7" stroke="#cbd5e1"/>`;
+  const n = Math.floor(w / 16);
+  for (let k = 0; k < n; k++) {
+    const wx = l + (w - n * 16) / 2 + k * 16 + 4;
+    if (Math.abs(wx + 4 - cx) < 7) continue;
+    s += `<rect x="${wx}" y="${t + 7}" width="8" height="9" fill="#93c5fd"/>`;
+  }
+  s += `<rect x="${cx - 5}" y="${t + hh - 14}" width="10" height="14" fill="#94a3b8"/>`;
+  s += `<text x="${cx}" y="${t + hh + 13}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">${label}</text>`;
+  return s;
+}
+
+function build() {
+  const svg = $("svg"), vw = LAND ? VW : VH, vh = LAND ? VH : VW, N = BOARD.length;
+  svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
+  /* centre line of the path */
+  const P = WP.map(p => M(p[0], p[1]));
+  PTS = [];
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    for (let k = 0; k < 20; k++) { const t = k / 20; PTS.push([cr(p0[0], p1[0], p2[0], p3[0], t), cr(p0[1], p1[1], p2[1], p3[1], t)]); }
+  }
+  PTS.push(P[P.length - 1]);
+  LEN = [0];
+  for (let i = 1; i < PTS.length; i++) LEN[i] = LEN[i - 1] + Math.hypot(PTS[i][0] - PTS[i - 1][0], PTS[i][1] - PTS[i - 1][1]);
+  TOT = LEN[LEN.length - 1];
+
+  let h = `<defs><radialGradient id="grass" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#7ccb52"/><stop offset="1" stop-color="#3a973d"/></radialGradient></defs>`;
+  h += `<rect width="${vw}" height="${vh}" fill="url(#grass)"/>`;
+  h += ell(300, 470, 150, 60, 'fill="#a5dd6a" opacity=".35"') + ell(700, 250, 60, 130, 'fill="#a5dd6a" opacity=".35"') + ell(520, 585, 220, 30, 'fill="#a5dd6a" opacity=".3"');
+  h += pond(548, 250, 48, 62) + pond(849, 330, 36, 80);
+  h += hill(185, 290, 55, 62) + hill(849, 510, 38, 55) + hill(460, 458, 120, 26);
+
+  /* trees */
+  const rnd = mulberry(7), G = ["#1f7a3a", "#2a9147", "#3aa655", "#207a45", "#2f9e4f"], AUT = ["#c2571a", "#d97706", "#9a3412"];
+  const zones = [[250,105,490,345],[495,95,605,320],[135,115,235,360],[805,140,895,425],[805,450,895,570],[330,428,590,488],[100,560,262,690]];
+  let trees = "";
+  for (let k = 0; k < 560; k++) {
+    const x = 12 + rnd() * 976, y = 12 + rnd() * 676, r = 7 + rnd() * 6, c = rnd(), c2 = rnd();
+    if (zones.some(z => x > z[0] && x < z[2] && y > z[1] && y < z[3])) continue;
+    const m = M(x, y); let ok = true;
+    for (let j = 0; j < PTS.length; j += 3) { const dx = PTS[j][0] - m[0], dy = PTS[j][1] - m[1]; if (dx * dx + dy * dy < 1500) { ok = false; break; } }
+    if (!ok) continue;
+    const col = c < .1 ? AUT[Math.floor(c2 * 3)] : G[Math.floor(c2 * 5)];
+    trees += `<circle cx="${m[0] + 2}" cy="${m[1] + 3}" r="${r}" fill="rgba(0,0,0,.28)"/><circle cx="${m[0]}" cy="${m[1]}" r="${r}" fill="${col}"/><circle cx="${m[0] - r * .3}" cy="${m[1] - r * .3}" r="${r * .45}" fill="#fff" opacity=".16"/>`;
+  }
+  h += trees;
+
+  /* road */
+  const line = PTS.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  h += `<polyline points="${line}" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="${TW + 8}" stroke-linecap="round" stroke-linejoin="round" transform="translate(3,5)"/>`;
+  h += `<polyline points="${line}" fill="none" stroke="#fff4d2" stroke-width="${TW + 7}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const len = TOT / N, hw = TW / 2; C = [];
+  let labels = "";
+  for (let i = 0; i < N; i++) {
+    const s0 = i * len, L = [], R = [];
+    for (let k = 0; k <= 4; k++) {
+      const a = at(s0 + len * k / 4);
+      L.push((a.x - a.ty * hw).toFixed(1) + "," + (a.y + a.tx * hw).toFixed(1));
+      R.unshift((a.x + a.ty * hw).toFixed(1) + "," + (a.y - a.tx * hw).toFixed(1));
+    }
+    const c = at(s0 + len / 2), sp = BOARD[i]; C.push(c);
+    h += `<polygon data-i="${i}" points="${L.concat(R).join(" ")}" fill="${tileFill(sp, i)}" stroke="#fff4d2" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const lab = sp.t === "start" ? "START" : sp.t === "end" ? "FINISH" : sp.stop ? "STOP" : sp.t === "year" ? "YEAR" : i;
+    labels += `<text x="${c.x.toFixed(1)}" y="${(c.y - 4).toFixed(1)}" font-size="19" text-anchor="middle" dominant-baseline="central" pointer-events="none">${sp.i}</text>` +
+      `<text x="${c.x.toFixed(1)}" y="${(c.y + 16).toFixed(1)}" font-size="8" font-weight="800" text-anchor="middle" fill="${sp.stop || sp.t === "year" || sp.t === "conv" || sp.t === "ske" || sp.t === "start" ? "#fff" : "#4a2800"}" pointer-events="none">${lab}</text>`;
+  }
+  h += labels;
+
+  /* buildings and logo */
+  h += bld(849, 165, 70, 34, "Kingdom Hall") + bld(185, 150, 80, 44, "Bethel") + bld(548, 130, 84, 36, "Assembly Hall");
+  const [lx, ly] = M(180, 625), LC = ["#ec4899", "#3b82f6", "#22c55e", "#f59e0b"];
+  h += `<text x="${lx}" y="${ly - 26}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">THE BEST</text>`;
+  "LIFE".split("").forEach((ch, k) => {
+    const bx = lx - 56 + k * 29;
+    h += `<rect x="${bx + 2}" y="${ly - 17}" width="25" height="32" rx="3" fill="rgba(0,0,0,.3)"/><rect x="${bx}" y="${ly - 20}" width="25" height="32" rx="3" fill="${LC[k]}" stroke="#fff" stroke-width="2"/>` +
+      `<text x="${bx + 12.5}" y="${ly - 3}" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#fff">${ch}</text>`;
+  });
+  h += `<text x="${lx}" y="${ly + 30}" text-anchor="middle" font-size="14" font-weight="900" fill="#fff" stroke="#14532d" stroke-width="3" paint-order="stroke">EVER</text>`;
+
+  /* spinner */
+  const [sx, sy] = M(370, 225), WC = ["#ef4444", "#f97316", "#facc15", "#84cc16", "#22c55e", "#14b8a6", "#3b82f6", "#6366f1", "#a855f7", "#ec4899"];
+  h += `<g id="spinner" transform="translate(${sx},${sy})" style="cursor:pointer"><circle cx="4" cy="6" r="100" fill="rgba(0,0,0,.28)"/><circle r="100" fill="#17603a"/><circle r="91" fill="#2a8a4a"/><circle r="80" fill="#fff"/><g id="wheel" transform="rotate(${wheelA % 360})">`;
+  for (let k = 0; k < 10; k++) {
+    const a0 = (k * 36 - 90) * Math.PI / 180, a1 = ((k + 1) * 36 - 90) * Math.PI / 180, am = (a0 + a1) / 2;
+    h += `<path d="M0,0 L${(74 * Math.cos(a0)).toFixed(2)},${(74 * Math.sin(a0)).toFixed(2)} A74,74 0 0 1 ${(74 * Math.cos(a1)).toFixed(2)},${(74 * Math.sin(a1)).toFixed(2)} Z" fill="${WC[k]}" stroke="#fff" stroke-width="1.5"/>` +
+      `<text transform="translate(${(54 * Math.cos(am)).toFixed(2)},${(54 * Math.sin(am)).toFixed(2)}) rotate(${k * 36 + 18})" text-anchor="middle" dominant-baseline="central" font-size="17" font-weight="900" fill="#fff">${k + 1}</text>`;
+  }
+  h += `</g><circle r="25" fill="#fff" stroke="#d1d5db" stroke-width="2"/><text id="hubn" text-anchor="middle" dominant-baseline="central" font-size="22" font-weight="900" fill="#111827">GO</text>` +
+    `<polygon points="-10,-96 10,-96 0,-70" fill="#111827" stroke="#fff" stroke-width="2"/></g>`;
+  h += `<g id="toks"></g>`;
+  svg.innerHTML = h;
+  tok = {}; built = true;
+}
+
+function layout() {
+  if (!BOARD) return;
+  const land = innerWidth > innerHeight;
+  document.body.classList.toggle("land", land);
+  if (land !== LAND || !built) { LAND = land; build(); }
+  const w = $("bwrap"), vw = LAND ? VW : VH, vh = LAND ? VH : VW;
+  SC = Math.max(Math.min(w.clientWidth / vw, w.clientHeight / vh), 0.74);
+  $("svg").style.width = Math.floor(vw * SC) + "px";
+  $("svg").style.height = Math.floor(vh * SC) + "px";
+  drawTokens();
+}
+addEventListener("resize", layout);
+
+function follow(i) {
+  const w = $("bwrap"), c = C[i]; if (!c) return;
+  if (w.scrollWidth <= w.clientWidth + 2 && w.scrollHeight <= w.clientHeight + 2) return;
+  w.scrollTo({ left: c.x * SC - w.clientWidth / 2, top: c.y * SC - w.clientHeight / 2, behavior: "smooth" });
+}
+
+function drawTokens() {
+  if (!S || !C.length) return;
+  const g = $("toks"); if (!g) return;
+  const by = {};
+  S.players.forEach((p, i) => { const k = pos[p.id] ?? p.pos; (by[k] = by[k] || []).push(i); });
+  for (const id in tok) if (!S.players.some(p => p.id === id)) { tok[id].remove(); delete tok[id]; }
+  S.players.forEach((p, i) => {
+    let el = tok[p.id];
+    if (!el) {
+      el = document.createElementNS(NS, "g"); el.setAttribute("class", "tok");
+      el.innerHTML = `<circle cx="2" cy="3" r="13" fill="rgba(0,0,0,.35)" stroke="none"/><circle r="13" fill="${COLORS[i % 6]}" stroke="#fff" stroke-width="2.5"/><text text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="900" fill="#fff">${esc(p.name.slice(0, 2))}</text>`;
+      g.appendChild(el); tok[p.id] = el;
+    }
+    const k = Math.min(pos[p.id] ?? p.pos, C.length - 1), grp = by[pos[p.id] ?? p.pos], m = grp.length, j = grp.indexOf(i), c = C[k];
+    const r = m > 1 ? 12 : 0, a = j / m * Math.PI * 2;
+    el.style.transform = `translate(${(c.x + r * Math.cos(a)).toFixed(1)}px,${(c.y + r * Math.sin(a)).toFixed(1)}px)`;
+    const cur = S.phase === "play" && S.turn === i;
+    el.classList.toggle("cur", cur);
+    if (cur) g.appendChild(el);
+  });
+}
+
+function spinWheel(n) {
+  return new Promise(res => {
+    const want = (360 - ((n - .5) * 36)) % 360;
+    let target = wheelA + 1080; target += ((want - target % 360) + 360) % 360;
+    const a0 = wheelA, t0 = performance.now(), D = 1500; let last = Math.floor(a0 / 36);
+    const hub = $("hubn"); if (hub) hub.textContent = "";
+    function f(now) {
+      const u = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - u, 3), a = a0 + (target - a0) * e;
+      const w = $("wheel"); if (w) w.setAttribute("transform", `rotate(${(a % 360).toFixed(2)})`);
+      const tk = Math.floor(a / 36); if (tk !== last) { last = tk; snd("tick"); }
+      if (u < 1) requestAnimationFrame(f);
+      else { wheelA = target; const hb = $("hubn"); if (hb) hb.textContent = n; setTimeout(res, 450); }
+    }
+    requestAnimationFrame(f);
+  });
+}
+
+/* ---------------- cards ---------------- */
+function placeCard(tile) {
+  const card = $("card"), r = $("bwrap").getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  card.style.left = cx + "px"; card.style.top = cy + "px";
+  card.style.maxWidth = Math.max(220, r.width - 20) + "px";
+  let dx = 0, dy = 0;
+  if (tile != null && C[tile]) { const b = $("svg").getBoundingClientRect(); dx = b.left + C[tile].x * SC - cx; dy = b.top + C[tile].y * SC - cy; }
+  card.style.setProperty("--dx", dx + "px"); card.style.setProperty("--dy", dy + "px");
+  card.hidden = true; void card.offsetWidth; card.hidden = false;
+}
+function showCard(ev, ms) {
+  return new Promise(res => {
+    const p = S.players.find(x => x.id === ev.pid), card = $("card");
+    $("cicon").textContent = ev.icon; $("ctitle").textContent = ev.title;
+    $("cwho").textContent = (p ? p.name : "") + (ev.spin ? " spun " + ev.spin : "");
+    $("ctext").textContent = ev.text;
+    let g = "";
+    if (ev.year) g += `<div style="font-size:14px;color:#15803d">📅 Service year: +${ev.year} Joy</div>`;
+    if (ev.gain) g += `<div class="${ev.gain > 0 ? "up" : "down"}">${ev.gain > 0 ? "+" : ""}${ev.gain} 💛 Joy</div>`;
+    $("cgain").innerHTML = g; $("copts").innerHTML = "";
+    placeCard(ev.to);
+    const close = () => { clearTimeout(t); card.onclick = null; card.hidden = true; res(); };
+    const t = setTimeout(close, ms); card.onclick = close;
+  });
+}
+function showChoice() {
+  const me = S.players.find(x => x.id === pid), sp = BOARD[me.pos], card = $("card");
+  choiceOpen = true; card.onclick = null;
+  $("cicon").textContent = sp.i; $("ctitle").textContent = sp.n; $("cwho").textContent = "Your choice";
+  $("ctext").textContent = S.pend.d; $("cgain").innerHTML = "";
+  $("copts").innerHTML = S.pend.opts.map((o, i) => `<button data-o="${i}">${esc(o)}</button>`).join("");
+  placeCard(me.pos); snd("turn");
+}
+$("copts").onclick = e => {
+  const b = e.target.closest("[data-o]"); if (!b) return;
+  $("card").hidden = true; choiceOpen = false;
+  act("choose", { i: Number(b.dataset.o) });
+};
+
+function confetti() {
+  for (let i = 0; i < 36; i++) {
+    const d = document.createElement("div"); d.className = "cf";
+    d.textContent = ["💛", "✨", "🎉", "⭐"][i % 4];
+    d.style.left = Math.random() * 100 + "vw"; d.style.animationDelay = Math.random() * .6 + "s";
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3400);
+  }
+}
+let toastT;
+function toast(m) { const t = $("toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600); }
+
+/* ---------------- playing events in order ---------------- */
+async function play(ev) {
+  $("spin").disabled = true; choiceOpen = false;
+  if (ev.spin) {
+    follow(ev.from);
+    await spinWheel(ev.spin);
+    for (let k = ev.from + 1; k <= ev.to; k++) { pos[ev.pid] = k; drawTokens(); follow(k); snd("hop"); await sleep(270); }
+  }
+  pos[ev.pid] = ev.to; drawTokens(); renderScores();
+  if (ev.gain >= 6) { snd("big"); confetti(); } else if (ev.gain > 0) snd("good"); else if (ev.gain < 0) snd("bad"); else snd("land");
+  const mine = S.pend && S.pend.pid === pid && ev.pid === pid && !queue.length;
+  if (!mine) await showCard(ev, queue.length ? 2500 : 6000);
+  busy = false; renderAll(); pump();
+}
+function pump() { if (busy || !queue.length) return; busy = true; play(queue.shift()); }
+
+/* ---------------- rendering ---------------- */
+function renderScores() {
+  const top = Math.max(...S.players.map(p => p.joy)), end = BOARD.length - 1;
+  $("scores").innerHTML = S.players.map((p, i) => {
+    const tags = [];
+    if (!p.sis && p.priv === 1) tags.push("MS"); if (!p.sis && p.priv === 2) tags.push("Elder");
+    if (p.ske) tags.push("SKE graduate"); if (p.married) tags.push("💍"); if (p.trade) tags.push("🔧");
+    if (p.studies) tags.push("📖×" + p.studies); if (p.skip) tags.push("⏸"); if (p.done) tags.push("🏁");
+    if (!p.here) tags.push("away");
+    return `<div class="row ${S.phase === "play" && S.turn === i ? "cur" : ""}"><div class="dot" style="background:${COLORS[i % 6]}">${esc(p.name.slice(0, 2))}</div>` +
+      `<div class="mid"><div class="nm">${top > 0 && p.joy === top ? "👑 " : ""}${esc(p.name)}${p.id === pid ? " (you)" : ""}${p.bot ? " 🤖" : ""}</div>` +
+      `<div class="jb">${esc(p.job)}${tags.length ? " · " + tags.join(" ") : ""}</div><div class="bar"><i style="width:${Math.round((pos[p.id] ?? p.pos) / end * 100)}%"></i></div></div>` +
+      `<div class="joy">${p.joy} 💛</div></div>`;
+  }).join("");
+}
+function renderAll() {
+  if (!S) return;
+  S.players.forEach(p => pos[p.id] = p.pos);
+  drawTokens(); renderScores();
+  const cur = S.players[S.turn], playing = S.phase === "play";
+  const myTurn = playing && cur && cur.id === pid && !S.pend;
+  $("spin").disabled = !myTurn;
+  $("note").textContent = S.note || "";
+  let st = "";
+  if (S.phase === "lobby") st = "Waiting to start…";
+  else if (S.phase === "over") st = "Game over";
+  else if (S.pend) { const q = S.players.find(x => x.id === S.pend.pid); st = S.pend.pid === pid ? "Make your choice" : (q ? q.name : "Someone") + " is deciding…"; }
+  else st = myTurn ? "Your turn. Spin!" : cur.name + "'s turn";
+  $("status").textContent = st;
+  if (myTurn && !wasMyTurn) { snd("turn"); follow(cur.pos); }
+  wasMyTurn = myTurn;
+
+  const sh = $("sheet");
+  if (S.phase === "lobby") {
+    overShown = false;
+    sh.hidden = false;
+    sh.innerHTML = `<div class="box"><h1>Table <span class="code">${esc(S.code)}</span></h1><p>Invite your family, add bots for empty seats, then start. Up to 6 players.</p>` +
+      S.players.map((p, i) => `<div class="row"><div class="dot" style="background:${COLORS[i % 6]}">${esc(p.name.slice(0, 2))}</div><div class="mid"><div class="nm">${esc(p.name)}${p.id === pid ? " (you)" : ""}${p.bot ? " 🤖" : ""}</div></div></div>`).join("") +
+      `<div class="btns"><button onclick="act('addbot')" ${S.players.length >= 6 ? "disabled" : ""}>Add a bot</button><button onclick="invite()">Invite</button></div>` +
+      `<div class="btns"><button class="go" onclick="act('start')">Start the game</button></div></div>`;
+  } else if (S.phase === "over") {
+    const rank = S.players.map((p, i) => ({ p, i })).sort((a, b) => b.p.joy - a.p.joy);
+    sh.hidden = false;
+    sh.innerHTML = `<div class="box"><h1>🏆 ${esc(rank[0].p.name)} has the most Joy!</h1><p>Everyone who finished the course had the best life ever.</p>` +
+      rank.map(({ p, i }) => `<div class="row"><div class="dot" style="background:${COLORS[i % 6]}">${esc(p.name.slice(0, 2))}</div><div class="mid"><div class="nm">${esc(p.name)}</div><div class="jb">${esc(p.job)}</div></div><div class="joy">${p.joy} 💛</div></div>`).join("") +
+      `<div class="btns"><button class="go" onclick="act('again')">Play again</button></div></div>`;
+    if (!overShown) { overShown = true; snd("win"); confetti(); }
+  } else { sh.hidden = true; overShown = false; }
+
+  const mine = playing && S.pend && S.pend.pid === pid;
+  if (mine) { if (!choiceOpen) showChoice(); }
+  else if (choiceOpen) { $("card").hidden = true; choiceOpen = false; }
+}
+
+function onState(st) {
+  S = st;
+  if (st.ev) {
+    if (lastSeq === null) lastSeq = st.ev.seq;
+    else if (st.ev.seq > lastSeq) { lastSeq = st.ev.seq; queue.push(st.ev); }
+  } else if (lastSeq === null) lastSeq = 0;
+  pump();
+  if (!busy) renderAll();
+}
+
+/* ---------------- network ---------------- */
+async function api(p, body) {
+  const r = await fetch(p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: "Server error. Try again." }));
+  if (j.error) throw new Error(j.error);
+  return j;
+}
+function act(type, extra) {
+  return api("/api/act", Object.assign({ code, pid, type }, extra || {})).catch(e => { toast(e.message); if (!busy) renderAll(); });
+}
+function doSpin() { if ($("spin").disabled) return; $("spin").disabled = true; act("spin"); }
+$("spin").onclick = doSpin;
+$("svg").addEventListener("click", e => {
+  if (e.target.closest("#spinner")) return doSpin();
+  const t = e.target.closest("[data-i]");
+  if (t) { const i = Number(t.dataset.i); toast(BOARD[i].i + " " + i + ": " + BOARD[i].n); }
+});
+function invite() {
+  const url = location.origin + "/?t=" + code;
+  if (navigator.share) navigator.share({ title: "The Best Life Ever", text: "Join our game!", url }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast("Link copied: " + url), () => prompt("Copy this link:", url));
+  else prompt("Copy this link:", url);
+}
+$("inv").onclick = invite;
+
+function showJoin(msg) {
+  if (es) { es.close(); es = null; }
+  S = null; lastSeq = null; queue = []; busy = false;
+  $("game").hidden = true; $("sheet").hidden = true; $("card").hidden = true; $("join").hidden = false;
+  $("err").textContent = msg || "";
+}
+async function start() {
+  if (!BOARD) BOARD = await (await fetch("/api/board")).json();
+  $("join").hidden = true; $("game").hidden = false;
+  layout();
+  if (es) es.close();
+  lastSeq = null; queue = []; busy = false;
+  es = new EventSource("/api/events?code=" + code + "&pid=" + encodeURIComponent(pid));
+  es.onmessage = e => onState(JSON.parse(e.data));
+  es.onerror = () => { if (es && es.readyState === 2) { code = ""; $("code").value = ""; showJoin("That table has closed. Start a new one."); } };
+}
+async function join() {
+  const name = $("name").value.trim();
+  if (!name) { $("err").textContent = "Enter your name."; return; }
+  try {
+    const j = await api("/api/join", { name, sis, code: $("code").value.trim().toUpperCase(), pid });
+    code = j.code;
+    localStorage.setItem("bl_name" + SUF, name); localStorage.setItem("bl_sis" + SUF, sis ? "1" : "");
+    const u = new URL(location.href); u.searchParams.set("t", code); history.replaceState(null, "", u);
+    await start();
+  } catch (e) { $("err").textContent = e.message; }
+}
+function setSis(v) { sis = v; $("bro").classList.toggle("on", !v); $("sisb").classList.toggle("on", v); }
+$("bro").onclick = () => setSis(false); $("sisb").onclick = () => setSis(true);
+$("joinb").onclick = join;
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+
+setSis(sis);
+$("name").value = localStorage.getItem("bl_name" + SUF) || "";
+$("code").value = code;
+if (code && $("name").value) join();
+</script>
+</body>
+</html>
